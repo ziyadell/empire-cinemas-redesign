@@ -6,6 +6,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<script>
+  // apply saved theme + language before first paint
+  (function () {
+    var get = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    var q = new URLSearchParams(location.search).get("lang");
+    var lang = q === "en" || q === "ar" ? q : get("empire.lang") || "ar";
+    var theme = get("empire.theme") || "dark";
+    var d = document.documentElement;
+    d.lang = lang; d.dir = lang === "en" ? "ltr" : "rtl"; d.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#ffffff" : "#000000";
+  })();
+</script>
 <title>إمباير سينما — تصور تصميمي غير رسمي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,36 +27,55 @@
     --bg: #000; --s1: #0D0D10; --s2: #18181B; --s3: #27272A; --line: #3F3F46;
     --text: #F4F4F5; --muted: #A1A1AA; --dim: #71717A;
     --radius: 18px; --ease: cubic-bezier(.2,.8,.2,1);
+    --glass: rgba(255,255,255,.05); --glass-2: rgba(255,255,255,.08); --text-2: #D4D4D8; --track: var(--track);
+    --card: #141417; --hdr: #050506; --inv: #fff; --inv-t: #000;
+    color-scheme: dark;
   }
+  [data-theme="light"] {
+    --bg: #F6F6F7; --s1: #FFFFFF; --s2: #F0F0F2; --s3: #E4E4E7; --line: #D4D4D8;
+    --text: #18181B; --muted: #52525B; --dim: #71717A;
+    --glass: rgba(0,0,0,.035); --glass-2: rgba(0,0,0,.06); --text-2: #3F3F46; --track: #E9E9EC;
+    --card: #FFFFFF; --hdr: rgba(255,255,255,.97); --inv: #18181B; --inv-t: #fff;
+    color-scheme: light;
+  }
+  /* brief colour cross-fade while switching theme */
+  html.theming, html.theming * { transition: background-color .35s, color .35s, border-color .35s, fill .35s !important; }
+  [lang="en"] body { font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif; }
+  .ar { font-family: 'IBM Plex Sans Arabic', sans-serif; direction: rtl; unicode-bidi: isolate; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   .en { font-family: 'IBM Plex Sans', sans-serif; direction: ltr; unicode-bidi: isolate; }
   /* brand scrollbar: thin red thumb on near-black track (page, drawer, menus) */
-  html, .drawer, .menu, .chat-log { scrollbar-width: thin; scrollbar-color: var(--red) #0A0A0C; }
+  html, .drawer, .menu, .chat-log { scrollbar-width: thin; scrollbar-color: var(--red) var(--track); }
   ::-webkit-scrollbar { width: 10px; height: 8px; }
-  ::-webkit-scrollbar-track { background: #0A0A0C; }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--red-hi), var(--red-deep)); border-radius: 10px; border: 2px solid #0A0A0C; }
+  ::-webkit-scrollbar-track { background: var(--track); }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--red-hi), var(--red-deep)); border-radius: 10px; border: 2px solid var(--track); }
   ::-webkit-scrollbar-thumb:hover { background: var(--red-hi); }
-  ::-webkit-scrollbar-corner { background: #0A0A0C; }
+  ::-webkit-scrollbar-corner { background: var(--track); }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
   .wrap { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
 
   /* ---------- Header ---------- */
-  header { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .35s var(--ease), box-shadow .35s; }
-  header.solid { background: #050506; box-shadow: 0 1px 0 rgba(255,255,255,.06); }
+  header { position: fixed; inset: 0 0 auto 0; z-index: 50; color: #fff; transition: background .35s var(--ease), box-shadow .35s; }
+  header.solid { background: var(--hdr); box-shadow: 0 1px 0 color-mix(in srgb, currentColor 8%, transparent); }
+  [data-theme="light"] header.solid { color: var(--text); }
+  /* white logo turned dark on light surfaces; the red E box survives the hue rotation */
+  [data-theme="light"] header.solid .logo img, [data-theme="light"] footer img { filter: invert(1) hue-rotate(180deg); }
   .bar { height: 76px; display: flex; align-items: center; gap: 28px; }
   .logo img { height: 30px; display: block; }
   nav.main { display: flex; gap: 4px; }
-  nav.main a { padding: 9px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; color: #D4D4D8; transition: color .2s, background .2s; }
-  nav.main a:hover { color: #fff; background: rgba(255,255,255,.07); }
-  nav.main a.on { color: #fff; font-weight: 700; }
+  nav.main a { padding: 9px 14px; border-radius: 999px; font-size: 15px; font-weight: 500; opacity: .82; transition: opacity .2s, background .2s; }
+  nav.main a:hover { opacity: 1; background: color-mix(in srgb, currentColor 8%, transparent); }
+  nav.main a.on { opacity: 1; font-weight: 700; }
   nav.main a.on::after { content: ''; display: block; height: 2px; margin-top: 4px; border-radius: 2px; background: var(--red); }
   .bar .sp { flex: 1; }
-  .chip-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 600; transition: background .2s, border-color .2s; }
-  .chip-btn:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); }
+  .chip-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, currentColor 7%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .2s, border-color .2s; }
+  .chip-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); border-color: color-mix(in srgb, currentColor 22%, transparent); }
+  .chip-btn.sq { width: 42px; padding: 0; justify-content: center; font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif; }
+  .theme-ic .sun { display: none; } [data-theme="light"] .theme-ic .sun { display: block; } [data-theme="light"] .theme-ic .moon { display: none; }
   .btn-red, .btn-ghost { white-space: nowrap; }
   .btn-red { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; font-size: 15px; transition: background .2s, transform .2s var(--ease), box-shadow .2s; box-shadow: 0 8px 24px -8px rgba(204,30,45,.7); }
   .btn-red:hover { background: var(--red-hi); transform: translateY(-1px); }
@@ -54,8 +85,9 @@
   .menu-btn { display: none; }
 
   /* Branch popover */
-  .pop { position: absolute; top: 70px; inset-inline-end: 0; width: 380px; background: var(--s2); border: 1px solid var(--s3); border-radius: 20px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9); opacity: 0; transform: translateY(-8px) scale(.98); pointer-events: none; transition: opacity .2s, transform .25s var(--ease); }
+  .pop { position: absolute; top: 70px; inset-inline-end: 0; width: 380px; color: var(--text); background: var(--s2); border: 1px solid var(--s3); border-radius: 20px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9); opacity: 0; transform: translateY(-8px) scale(.98); pointer-events: none; transition: opacity .2s, transform .25s var(--ease); }
   .pop.open { opacity: 1; transform: none; pointer-events: auto; }
+  .pop, .msheet { max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
   .pop h4 { margin: 8px 10px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .branch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 14px; text-align: start; transition: background .15s; }
   .branch:hover { background: var(--s3); }
@@ -64,9 +96,19 @@
   .branch small { color: var(--dim); font-size: 12px; }
   .branch .tick { margin-inline-start: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
   .branch.sel .tick { background: var(--red); border-color: var(--red); }
+  .msheet { position: fixed; z-index: 86; top: 84px; inset-inline-end: 24px; width: 320px; color: var(--text); background: var(--s2); border: 1px solid var(--s3); border-radius: 20px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); opacity: 0; transform: translateY(-8px) scale(.98); pointer-events: none; transition: opacity .2s, transform .25s var(--ease); }
+  .msheet.open { opacity: 1; transform: none; pointer-events: auto; }
+  .msheet nav { display: grid; }
+  .msheet nav a { padding: 12px 14px; border-radius: 12px; font-weight: 600; font-size: 15px; }
+  .msheet nav a:hover { background: var(--s3); }
+  .msheet h5 { margin: 14px 14px 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 6px 6px; padding: 4px; border-radius: 14px; background: var(--s1); border: 1px solid var(--s3); }
+  .seg button { height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: var(--red); color: #fff; }
+  .seg svg { width: 16px; height: 16px; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; height: min(88vh, 820px); min-height: 560px; overflow: hidden; background: #050505; }
+  .hero { position: relative; height: min(88vh, 820px); min-height: 560px; overflow: hidden; background: #050505; --text: #F4F4F5; --muted: #A1A1AA; --dim: #71717A; --s3: #27272A; color: var(--text); }
   .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s var(--ease); }
   .slide.on { opacity: 1; }
   .slide img { width: 100%; height: 100%; object-fit: cover; filter: blur(46px) brightness(.5) saturate(1.35); transform: scale(1.25); }
@@ -80,21 +122,23 @@
   .hero::after { content: ''; position: absolute; inset: 0; background:
       linear-gradient(to top, #000 4%, rgba(0,0,0,.55) 34%, rgba(0,0,0,.1) 60%, rgba(0,0,0,.55) 100%),
       linear-gradient(to left, rgba(0,0,0,.75), transparent 55%); pointer-events: none; }
+  [dir="ltr"] .hero::after { background: linear-gradient(to top, #000 4%, rgba(0,0,0,.55) 34%, rgba(0,0,0,.1) 60%, rgba(0,0,0,.55) 100%), linear-gradient(to right, rgba(0,0,0,.75), transparent 55%); }
   .hero-copy { position: absolute; z-index: 2; inset: 76px 0 150px 0; display: flex; align-items: center; }
   .hero-copy > .wrap { width: min(1320px, calc(100% - 48px)); }
   .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--gold); letter-spacing: .02em; }
   .kicker::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(204,30,45,.25); animation: ping 1.8s infinite; }
   @keyframes ping { 50% { box-shadow: 0 0 0 9px rgba(204,30,45,0); } }
   .hero h1 { margin: 12px 0 14px; font-size: clamp(36px, 5.2vw, 72px); line-height: 1.25; font-weight: 700; max-width: 760px; letter-spacing: -.01em; }
-  .hero h1 .en { display: block; font-size: .36em; font-weight: 500; color: #D4D4D8; letter-spacing: .08em; margin-top: 18px; line-height: 1.2; text-align: right; }
-  .dr-hero .en { display: block; text-align: right; }
+  .hero h1 .en { display: block; font-size: .36em; font-weight: 500; color: #D4D4D8; letter-spacing: .08em; margin-top: 18px; line-height: 1.2; text-align: start; }
+  .hero h1 .ar { display: block; font-size: .4em; font-weight: 500; color: #D4D4D8; margin-top: 14px; line-height: 1.4; text-align: start; }
+  .dr-hero .en, .dr-hero .ar { display: block; text-align: start; }
   .hero-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
   .tag { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 8px; background: rgba(255,255,255,.1); font-size: 13px; font-weight: 600; }
   .hero-cta { display: flex; gap: 12px; }
-  .btn-ghost { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-weight: 600; backdrop-filter: blur(8px); transition: background .2s; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.18); font-weight: 600; transition: background .2s; }
   .btn-ghost:hover { background: rgba(255,255,255,.18); }
   .hero-ctrl { display: flex; align-items: center; gap: 14px; margin-top: 34px; }
-  .arrow { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); backdrop-filter: blur(8px); transition: background .2s, border-color .2s, transform .2s var(--ease); }
+  .arrow { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); transition: background .2s, border-color .2s, transform .2s var(--ease); }
   .arrow:hover { background: var(--red); border-color: var(--red); }
   .arrow:active { transform: scale(.92); }
   .dots { display: flex; gap: 6px; }
@@ -106,21 +150,23 @@
   [dir="rtl"] .dot i { left: auto; right: 0; }
   .hero-count { direction: ltr; unicode-bidi: isolate; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; min-width: 54px; }
   .hero-count b { color: #fff; }
+  [dir="ltr"] .arrow svg, [dir="ltr"] .hero-cta .btn-red svg, [dir="ltr"] .send svg { transform: scaleX(-1); }
+  [dir="ltr"] .hero-poster { --ry: 12deg; }
   .dot.on i { animation: fill 6s linear forwards; }
   .hero.paused .dot.on i { animation-play-state: paused; }
   @keyframes fill { to { width: 100%; } }
 
   /* ---------- Quick booking ---------- */
   .qb { position: relative; z-index: 5; margin-top: -110px; }
-  .qb-card { background: #141417; border: 1px solid rgba(255,255,255,.08); border-radius: 24px; padding: 18px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) auto; gap: 10px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); }
+  .qb-card { background: var(--card); border: 1px solid var(--s3); border-radius: 24px; padding: 18px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) auto; gap: 10px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); }
   .qb-step { position: relative; }
-  .qb-field { width: 100%; height: 64px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid transparent; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; text-align: start; transition: border-color .2s, background .2s; }
-  .qb-field:hover { background: rgba(255,255,255,.08); }
+  .qb-field { width: 100%; height: 64px; border-radius: 16px; background: var(--glass); border: 1px solid transparent; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; text-align: start; transition: border-color .2s, background .2s; }
+  .qb-field:hover { background: var(--glass-2); }
   .qb-field.on { border-color: var(--red); background: rgba(204,30,45,.08); }
   .qb-field[disabled] { opacity: .45; cursor: not-allowed; }
   .qb-field small { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; gap: 6px; align-items: center; }
-  .qb-field small b { width: 18px; height: 18px; border-radius: 50%; background: var(--s3); display: inline-grid; place-items: center; font-size: 11px; color: #fff; }
-  .qb-field.done small b { background: var(--red); }
+  .qb-field small b { width: 18px; height: 18px; border-radius: 50%; background: var(--s3); display: inline-grid; place-items: center; font-size: 11px; color: var(--text); font-family: 'IBM Plex Sans', sans-serif; }
+  .qb-field.done small b { background: var(--red); color: #fff; }
   .qb-field span { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .qb-field span.ph { color: var(--dim); font-weight: 500; }
   .qb .btn-red { height: 64px; padding: 0 34px; border-radius: 16px; font-size: 16px; }
@@ -145,14 +191,14 @@
   .tabs button { position: relative; z-index: 1; height: 42px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--muted); transition: color .25s; }
   .tabs button.on { color: #fff; }
   .tabs .ind { position: absolute; top: 5px; bottom: 5px; border-radius: 999px; background: var(--red); transition: all .4s var(--ease); box-shadow: 0 6px 20px -6px rgba(204,30,45,.8); }
-  .tabs button .count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin-inline-start: 6px; border-radius: 999px; background: rgba(255,255,255,.15); font-size: 12px; padding: 0 6px; }
+  .tabs button .count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin-inline-start: 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 16%, transparent); font-size: 12px; padding: 0 6px; }
   .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
-  .fchip { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--s3); background: transparent; font-size: 14px; font-weight: 500; color: #D4D4D8; transition: all .2s; }
+  .fchip { height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--s3); background: transparent; font-size: 14px; font-weight: 500; color: var(--text-2); transition: all .2s; }
   .fchip:hover { border-color: var(--line); background: var(--s2); }
-  .fchip.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+  .fchip.on { background: var(--inv); color: var(--inv-t); border-color: var(--inv); font-weight: 700; }
   .filters .sep { width: 1px; height: 24px; background: var(--s3); margin: 0 4px; }
   .search { margin-inline-start: auto; position: relative; }
-  .search input { width: 240px; height: 40px; padding: 0 40px 0 14px; border-radius: 999px; border: 1px solid var(--s3); background: var(--s1); color: #fff; font: inherit; font-size: 14px; transition: border-color .2s, width .3s var(--ease); }
+  .search input { width: 240px; height: 40px; padding-block: 0; padding-inline: 40px 14px; border-radius: 999px; border: 1px solid var(--s3); background: var(--s1); color: var(--text); font: inherit; font-size: 14px; transition: border-color .2s, width .3s var(--ease); }
   .search input:focus { outline: none; border-color: var(--red); width: 280px; }
   .search .icon { position: absolute; inset-inline-start: 13px; top: 11px; color: var(--dim); }
 
@@ -167,7 +213,7 @@
   .card:hover .poster img { transform: scale(1.06); filter: brightness(.55); }
   .glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.28), transparent 45%); opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light; }
   .card:hover .glare { opacity: 1; }
-  .rating { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 700; display: grid; place-items: center; backdrop-filter: blur(6px); font-family: 'IBM Plex Sans', sans-serif; }
+  .rating { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 700; display: grid; place-items: center; font-family: 'IBM Plex Sans', sans-serif; }
   .r-pg { background: rgba(22,163,74,.85); } .r-mid { background: rgba(250,204,21,.92); color: #000; } .r-hi { background: rgba(204,30,45,.92); } .r-tbc { background: rgba(63,63,70,.9); }
   .ribbon { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 8px; background: rgba(0,0,0,.65); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
   .overlay { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 16px; display: flex; flex-direction: column; gap: 8px; transform: translateY(24px); opacity: 0; transition: .35s var(--ease); }
@@ -181,11 +227,11 @@
   .remind:hover { border-color: var(--line); }
   .remind.on { background: rgba(250,204,21,.12); border-color: var(--gold); color: var(--gold); }
   .empty { grid-column: 1/-1; padding: 70px 0; text-align: center; color: var(--muted); }
-  .empty b { display: block; color: #fff; font-size: 20px; margin-bottom: 6px; }
+  .empty b { display: block; color: var(--text); font-size: 20px; margin-bottom: 6px; }
 
   /* ---------- Club + F&B ---------- */
   .duo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; padding: 60px 0; }
-  .club { position: relative; border-radius: 26px; overflow: hidden; min-height: 300px; padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; background: radial-gradient(120% 120% at 100% 0%, var(--red) 0%, var(--red-deep) 45%, #1a0306 100%); isolation: isolate; }
+  .club { position: relative; border-radius: 26px; overflow: hidden; min-height: 300px; padding: 40px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; background: radial-gradient(120% 120% at 100% 0%, var(--red) 0%, var(--red-deep) 45%, #1a0306 100%); isolation: isolate; }
   /* soft light spread over the whole card, drifting and breathing slowly */
   .club::before, .club::after { content: ''; position: absolute; inset: -30%; z-index: -1; pointer-events: none; }
   .club::before { background: radial-gradient(38% 45% at 28% 30%, rgba(255,110,120,.55), transparent 70%), radial-gradient(40% 50% at 80% 75%, rgba(255,60,74,.45), transparent 70%); animation: drift 11s ease-in-out infinite alternate; }
@@ -196,6 +242,7 @@
   .club h3 { margin: 0 0 8px; font-size: 32px; font-weight: 700; }
   .club p { margin: 0 0 22px; max-width: 440px; color: rgba(255,255,255,.82); line-height: 1.7; }
   .club .btn-ghost { align-self: flex-start; background: #fff; color: #000; border: 0; font-weight: 700; }
+  .club .btn-ghost:hover { background: #f1f1f1; }
   .fnb { border-radius: 26px; background: var(--s2); border: 1px solid var(--s3); padding: 34px; display: flex; flex-direction: column; gap: 14px; }
   .fnb h3 { margin: 0; font-size: 24px; }
   .fnb p { margin: 0; color: var(--muted); line-height: 1.7; }
@@ -214,31 +261,36 @@
   .drawer { position: fixed; z-index: 90; top: 0; bottom: 0; left: 0; width: min(560px, 100%); background: var(--s1); border-right: 1px solid var(--s3); transform: translateX(-104%); visibility: hidden; transition: transform .5s var(--ease), visibility 0s .5s; overflow-y: auto; }
   .drawer.open { visibility: visible; transition: transform .5s var(--ease); }
   .drawer.open { transform: none; }
-  .dr-hero { position: relative; height: 300px; overflow: hidden; }
+  [dir="ltr"] .drawer { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--s3); transform: translateX(104%); }
+  [dir="ltr"] .drawer.open { transform: none; }
+  .dr-hero { position: relative; height: 300px; overflow: hidden; color: #fff; --muted: #A1A1AA; }
   .dr-hero .bgimg { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45) saturate(1.3); transform: scale(1.1); }
   .dr-hero .in { position: relative; display: flex; gap: 20px; align-items: flex-end; height: 100%; padding: 28px; }
   .dr-hero .pst { width: 150px; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px -16px #000; flex: none; }
   .dr-hero .pst img { width: 100%; height: 100%; object-fit: cover; }
   .dr-hero h3 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; }
-  .dr-hero .en { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
-  .close { position: absolute; top: 16px; inset-inline-end: 16px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.5); display: grid; place-items: center; backdrop-filter: blur(6px); }
+  .dr-hero .en, .dr-hero .ar { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+  .dr-hero .ar { font-size: 14px; letter-spacing: 0; }
+  [dir="ltr"] .hero h1 .ar, [dir="ltr"] .dr-hero .ar { text-align: left; }
+  .close { position: absolute; top: 16px; inset-inline-end: 16px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
   .dr-body { padding: 26px 28px 40px; }
   .dr-body h4 { margin: 26px 0 12px; font-size: 15px; color: var(--muted); font-weight: 600; }
   .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .day { flex: none; width: 66px; padding: 10px 0; border-radius: 14px; border: 1px solid var(--s3); text-align: center; transition: .2s; }
   .day small { display: block; font-size: 12px; color: var(--muted); }
   .day b { font-size: 20px; font-family: 'IBM Plex Sans', sans-serif; }
-  .day.on { background: var(--red); border-color: var(--red); }
+  .day.on { background: var(--red); border-color: var(--red); color: #fff; }
   .day.on small { color: rgba(255,255,255,.85); }
   .fmt { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--s2); border: 1px solid var(--s3); }
   .fmt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; }
   .fmt-head small { color: var(--muted); font-weight: 500; }
   .times { display: flex; flex-wrap: wrap; gap: 8px; }
   .time { height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); font-family: 'IBM Plex Sans', sans-serif; font-weight: 600; font-size: 15px; transition: .2s; }
-  .time:hover { border-color: #fff; }
+  .time:hover { border-color: var(--text); }
   .time small { font: 500 11px 'IBM Plex Sans Arabic', sans-serif; opacity: .7; }
-  .syn { margin: 0; font-size: 15px; line-height: 1.95; color: #D4D4D8; }
-  .time.sel { background: #fff; color: #000; border-color: #fff; }
+  .syn { margin: 0; font-size: 15px; line-height: 1.95; color: var(--text-2); }
+  [lang="en"] .syn { line-height: 1.75; }
+  .time.sel { background: var(--inv); color: var(--inv-t); border-color: var(--inv); }
   .time[disabled] { opacity: .3; text-decoration: line-through; cursor: not-allowed; }
   .dr-foot { position: sticky; bottom: 0; padding: 16px 28px; background: linear-gradient(to top, var(--s1) 70%, transparent); display: flex; gap: 12px; align-items: center; }
   .dr-foot .btn-red { flex: 1; height: 52px; }
@@ -249,7 +301,7 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
   footer img { height: 26px; opacity: .9; }
   .disclaimer { padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--line); font-size: 12px; }
-  .toast { position: fixed; z-index: 100; bottom: 26px; left: 50%; transform: translate(-50%, 30px); opacity: 0; padding: 12px 20px; border-radius: 999px; background: #fff; color: #000; font-weight: 600; font-size: 14px; box-shadow: 0 16px 40px -10px rgba(0,0,0,.8); transition: .35s var(--ease); pointer-events: none; }
+  .toast { position: fixed; z-index: 100; bottom: 26px; left: 50%; transform: translate(-50%, 30px); opacity: 0; padding: 12px 20px; border-radius: 999px; background: var(--inv); color: var(--inv-t); font-weight: 600; font-size: 14px; box-shadow: 0 16px 40px -10px rgba(0,0,0,.5); transition: .35s var(--ease); pointer-events: none; }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
   /* ---------- Assistant ---------- */
@@ -262,7 +314,7 @@
   .fab.open .msg { opacity: 0; transform: rotate(90deg); } .fab.open .x { opacity: 1; transform: none; }
   .fab.open::before { animation: none; opacity: 0; }
   /* step aside while a sheet or the film panel is open */
-  body:has(.menu.open) .fab, body:has(.drawer.open) .fab, body:has(.menu.open) .hello, body:has(.drawer.open) .hello { opacity: 0; pointer-events: none; transform: scale(.8); }
+  body:has(.menu.open) .fab, body:has(.drawer.open) .fab, body:has(.menu.open) .hello, body:has(.drawer.open) .hello, body:has(.pop.open) .fab, body:has(.pop.open) .hello, body:has(.msheet.open) .fab, body:has(.msheet.open) .hello { opacity: 0; pointer-events: none; transform: scale(.8); }
   .hello { position: fixed; z-index: 70; bottom: calc(96px + env(safe-area-inset-bottom)); left: 24px; max-width: 260px; padding: 14px 40px 14px 16px; border-radius: 18px 18px 18px 6px; background: #fff; color: #111; font-size: 14px; line-height: 1.6; box-shadow: 0 20px 40px -14px rgba(0,0,0,.8); opacity: 0; transform: translateY(10px) scale(.96); transform-origin: bottom left; pointer-events: none; transition: .35s var(--ease); }
   .hello.show { opacity: 1; transform: none; pointer-events: auto; }
   .hello b { display: block; font-size: 15px; }
@@ -284,7 +336,7 @@
   .bubble { max-width: 85%; padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.65; animation: bub .3s var(--ease); }
   @keyframes bub { from { opacity: 0; transform: translateY(8px); } }
   .bot { align-self: flex-start; background: var(--s2); border: 1px solid var(--s3); border-start-start-radius: 6px; }
-  .me { align-self: flex-end; background: var(--red); border-start-end-radius: 6px; }
+  .me { align-self: flex-end; background: var(--red); color: #fff; border-start-end-radius: 6px; }
   .bot ul { margin: 6px 0 0; padding-inline-start: 18px; } .bot li { margin: 2px 0; }
   .bot .link { display: inline-flex; margin-top: 8px; color: var(--gold); font-weight: 600; font-size: 13px; }
   .typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
@@ -293,15 +345,22 @@
   @keyframes tdot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
   .quick { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; }
   .quick button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; transition: .2s; }
-  .quick button:hover { border-color: var(--red); color: #fff; background: rgba(204,30,45,.12); }
+  .quick button:hover { border-color: var(--red); color: var(--text); background: rgba(204,30,45,.12); }
   .chat form { display: flex; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--s3); }
-  .chat input { flex: 1; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--s3); background: var(--bg); color: #fff; font: inherit; font-size: 16px; }
+  .chat input { flex: 1; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--s3); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; }
   .chat input:focus { outline: none; border-color: var(--red); }
   .send { width: 44px; height: 44px; border-radius: 50%; background: var(--red); display: grid; place-items: center; flex: none; }
   .send svg { width: 20px; height: 20px; }
+  [dir="ltr"] .fab, [dir="ltr"] .hello, [dir="ltr"] .chat { left: auto; right: 24px; }
+  [dir="ltr"] .hello { border-radius: 18px 18px 6px 18px; transform-origin: bottom right; }
+  [dir="ltr"] .chat { transform-origin: bottom right; }
 
   /* ---------- Responsive ---------- */
   .chip-btn .city { display: none; }
+  nav.main a { white-space: nowrap; }
+  /* English mall names are long: the header chip shows the city until the screen is wide */
+  @media (max-width: 1600px) { [lang="en"] .bar .chip-btn .lbl { display: none; } [lang="en"] .bar .chip-btn .city { display: inline; } }
+  @media (max-width: 1366px) { .bar .chip-btn .lbl { display: none; } .bar .chip-btn .city { display: inline; } }
   @media (max-width: 1080px) {
     nav.main { display: none; }
     .menu-btn { display: inline-flex; }
@@ -311,12 +370,14 @@
   }
   @media (max-width: 640px) {
     .wrap { width: calc(100% - 32px); }
-    .bar { gap: 10px; } .bar .chip-btn .lbl, #loginBtn { display: none; } .bar .chip-btn .city { display: inline; font-size: 13px; font-weight: 600; }
+    /* logo gives way first, so the city chip and menu never leave the screen */
+    .logo { flex: 0 1 auto; min-width: 0; } .logo img { width: 100%; height: auto; max-height: 28px; } .bar > div, .bar > .chip-btn { flex: none; }
+    .bar { gap: 8px; } .bar .chip-btn .lbl, #loginBtn, .bar .opt { display: none; } .bar .chip-btn .city { display: inline; font-size: 13px; font-weight: 600; }
     /* phone hero: poster card on top, copy and controls under it, page flows naturally */
     .hero { height: auto; min-height: 0; padding: 92px 0 150px; }
     .hero-copy { position: relative; inset: auto; display: block; }
     .hero-row { flex-direction: column-reverse; align-items: stretch; gap: 26px; }
-    .hero-poster { align-self: center; width: 58%; max-width: 250px; border-radius: 18px; --ry: 0deg; --rx: 6deg; }
+    .hero-poster, [dir="ltr"] .hero-poster { align-self: center; width: 58%; max-width: 250px; border-radius: 18px; --ry: 0deg; --rx: 6deg; }
     .hero h1 { font-size: 34px; margin-top: 8px; }
     .hero-meta { margin-bottom: 20px; }
     .hero-cta .btn-red, .hero-cta .btn-ghost { flex: 1; justify-content: center; height: 50px; }
@@ -325,7 +386,7 @@
     .dot { width: 18px; } .dot.on { width: 44px; }
     .qb { margin-top: -110px; }
     /* no backdrop-filter here: it would trap the fixed bottom-sheet menus inside the card */
-    .qb-card { grid-template-columns: 1fr 1fr; padding: 12px; gap: 8px; border-radius: 20px; backdrop-filter: none; background: #141417; }
+    .qb-card { grid-template-columns: 1fr 1fr; padding: 12px; gap: 8px; border-radius: 20px; }
     .menu.open { box-shadow: 0 0 0 100vmax rgba(0,0,0,.65); }
     .menu::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 10px; }
     .qb-field { height: 60px; padding: 0 12px; }
@@ -343,7 +404,20 @@
     .filters .fchip { flex: none; }
     .filters .search { order: -1; position: sticky; inset-inline-start: 0; z-index: 1; }
     .search { margin-inline-start: 0; } .search input, .search input:focus { width: 150px; background: var(--bg); }
-    .pop { width: calc(100vw - 32px); }
+    /* branch picker and menu become bottom sheets, like the booking menus */
+    .pop, .msheet { position: fixed; top: auto; bottom: 0; inset-inline: 0; width: 100%; max-height: 80dvh; overflow: auto; border-radius: 22px 22px 0 0; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .35s var(--ease), opacity .2s; z-index: 86; }
+    .pop.open, .msheet.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); }
+    .pop::before, .msheet::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 8px; }
+    [dir="ltr"] .fab, [dir="ltr"] .hello { right: 16px; }
+    [dir="ltr"] .chat { left: 0; right: 0; }
+    /* English mall names are long: the city alone is enough in the half-width field */
+    [lang="en"] #qCinema .mall { display: none; }
+  }
+  @media (max-width: 400px) {
+    #branchBtn > svg:last-child { display: none; } #branchBtn { padding-inline: 12px; } .bar { gap: 6px; }
+    .hero-ctrl { gap: 8px; } .dot { width: 14px; } .dot.on { width: 34px; } .hero-count { min-width: 0; }
+    .qb-card, .fnb .items { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .fnb { padding: 22px; } .fnb .it { padding: 10px; gap: 8px; font-size: 13px; } .fnb .it .ic { width: 34px; height: 34px; }
     .club { padding: 28px; } .club .x3 { font-size: 80px; }
     footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); } .disclaimer { border-radius: 14px; }
   }
@@ -370,7 +444,9 @@
       <div class="pop" id="branchPop" role="dialog" aria-label="اختيار السينما"><h4>اختر السينما — نحفظ اختيارك للزيارة القادمة</h4><div id="branchList"></div></div>
     </div>
     <button class="chip-btn" id="loginBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span class="login-lbl">تسجيل الدخول</span></button>
-    <button class="chip-btn menu-btn" aria-label="القائمة"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="chip-btn sq opt" id="langBtn" aria-label="English">EN</button>
+    <button class="chip-btn sq opt theme-ic" id="themeBtn" aria-label="الوضع الفاتح"><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="chip-btn sq menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 
@@ -444,6 +520,13 @@
   <span class="disclaimer">تصور تصميمي غير رسمي لأغراض العرض فقط، ولا صلة له بإمباير سينما. الأوقات والعروض توضيحية. <a href="https://ksa.empirecinemas.com/ar" rel="noopener" style="color:var(--gold)">الموقع الرسمي</a></span>
 </div></footer>
 
+<div class="msheet" id="msheet" role="dialog" aria-label="القائمة">
+  <nav><a href="#top">الرئيسية</a><a href="#films">أوقات العرض</a><a href="#club">كلوب إمباير</a><a href="#club">العروض</a><a href="#fnb">المأكولات والمشروبات</a><a href="#fnb">حجز خاص</a></nav>
+  <h5>اللغة</h5>
+  <div class="seg" id="segLang"><button data-lang="ar">العربية</button><button data-lang="en">English</button></div>
+  <h5>المظهر</h5>
+  <div class="seg" id="segTheme"><button data-theme="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>داكن</button><button data-theme="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>فاتح</button></div>
+</div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
 <div class="hello" id="hello" role="status"><b>مرحباً بك في إمباير</b>كيف نقدر نساعدك اليوم؟<button id="helloX" aria-label="إغلاق"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -537,27 +620,74 @@ const INFO = {
   'OM CHAPTER 1: UDHIRAM — THE BLOOD WOOD': [178, 'دراما عاطفية في عالمٍ قاسٍ تتقارب فيه العصابات ورجال القانون، ويطلق فيه الجشع والسلطة والفقر موجةً من العنف وسفك الدماء.'],
 };
 INFO['AVENGERS: DOOMSDAY (INFINITY VISION)'] = INFO['AVENGERS: DOOMSDAY'];
+// English synopses from Empire's /en film pages
+const INFO_EN = {
+"DUNE: PART THREE": "Dune: Part Three is based on the novel Dune Messiah by Frank Herbert and delivers the epic conclusion to Villeneuve’s trilogy.",
+"AVENGERS: DOOMSDAY": "Heroes from three different worlds must unite when they're thrust together to confront a catastrophic danger that could destroy everything they know.",
+"AVENGERS: DOOMSDAY (INFINITY VISION)": "Heroes from three different worlds must unite when they're thrust together to confront a catastrophic danger that could destroy everything they know.",
+"AL OYOON AL SAHERA": "A five-year-old girl vanishes from a Riyadh mall. A Criminal Investigation officer who still carries the loss of his own son leads the hunt to bring her home, and the trail runs straight into a drug network and a family secret.",
+"MASERATI: THE BROTHERS": "MASERATI: THE BROTHERS is a racing drama directed by Academy Award winner Robert Moresco. It follows Alfieri, Bindo and Carlo Maserati from a Bologna workshop in 1914 to the ambition of becoming the first Italian marque to win the Indianapolis 500 - a feat the brand achieved in 1939 and 1940",
+"VIOLENT NIGHT 2": "If you’re nice, you get presents from the Big Guy. If you’re naughty, you get justice. But when Santa forgets the true meaning of Christmas, he finds himself in the heart of a lively mall community in desperate need of his help. Sapped of his magic, he’ll need another way to take on the goons threatening the mall, and time is running out.",
+"SPIDER-MAN: BRAND NEW DAY": "It's a BRAND NEW DAY for Peter Parker. Fighting crime full-time as Spider-Man in a world that doesn’t remember him -- and the pressure of seeing his old friends move on without him -- sparks a change in Peter he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to the city and those he loves - a powerful villain no one can even see.",
+"THE HUNGER GAMES: SUNRISE ON THE REAPING": "THE HUNGER GAMES: SUNRISE ON THE REAPING revisits the world of Panem and follows young Haymitch Abernathy (Joseph Zada) twenty-four years before the events of The Hunger Games, starting on the morning of the reaping of the Fiftieth Hunger Games, also known as the Second Quarter Quell.",
+"DUNE: PART TWO — RE-RELEASE": "This follow-up film will explore the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, he endeavors to prevent a terrible future only he can foresee.",
+"DUNE: PART ONE — RE-RELEASE": "Paul Atreides arrives on Arrakis after his father accepts the stewardship of the dangerous planet. However, chaos ensues after a betrayal as forces clash to control melange, a precious resource.",
+"LELA BAZIT KHALIS": "On what should be the happiest night of his life, Alaa finds himself racing against time to collect 30,000 pounds before his wedding, which falls on the first day of Eid al-Fitr. With his unlucky—and largely clueless—cousin Mahmoud by his side, he embarks on an absurd journey through Cairo’s bustling celebrations. But a robbery, surreal encounters, and strangers appearing out of nowhere turn their night into a series of chaotic misadventures.",
+"HADOOTA": "Hadoota (Ahmed Helmy), a 40-year-old thug, can’t remember the hiding place of a witness he kidnapped. He resorts to a hypnosis therapist (Amina Khalil) to retrieve this missing information. But, in order to restore his memory, he needs to confront old enemies, past events, and most importantly… himself.",
+"MONSTER MIA": "Expelled student Mia and her pet rat Quentin arrive at Rotwood Academy, where she's the only human among monster classmates. With Principal Van Vlad's hatred of humans, she must team up with monsters to thwart his schemes.",
+"HEXED": "An awkward teen and her Type-A mother learn her peculiarities might be magical powers, transforming their lives and revealing a hidden magical realm.",
+"HEXED — ARABIC DUB": "An awkward teen and her Type-A mother learn her peculiarities might be magical powers, transforming their lives and revealing a hidden magical realm.",
+"THE CAT IN THE HAT": "Meet the Cat in the Hat you don’t know! In the wonderfully whimsical tradition of Dr. Seuss, The Cat in the Hat comes to the big screen in his animated theatrical feature film debut, an all-new, epic adventure with an edge, where mischief, magic and mayhem reign supreme.",
+"THE CAT IN THE HAT — ARABIC DUB": "Meet the Cat in the Hat you don’t know! In the wonderfully whimsical tradition of Dr. Seuss, The Cat in the Hat comes to the big screen in his animated theatrical feature film debut, an all-new, epic adventure with an edge, where mischief, magic and mayhem reign supreme.",
+"SCORPION": "A CIA assassin goes into hiding after taking the fall for a failed mission. To protect his daughter, he must take down the agency chief who set him up.",
+"FOCKER IN LAW": "This November, comedy icon and Emmy® winner Ben Stiller and two-time Oscar® winner Robert De Niro reunite, joined by Grammy® winner and Oscar® nominee Ariana Grande, in Focker-In-Law, a new chapter in the blockbuster Meet the Parents franchise.",
+"GRIN": "Hoping to lighten the mood, the Finch family decides to play a mysterious board game called Grin. What begins as harmless fun soon spirals into unimaginable terror when the game awakens a sinister force connected to a horrifying secret they all share.",
+"GHOST SOLDIER": "In the action-thriller Ghost Soldier, Jim Caviezel stars as Henry “Fitz” Fitzgerald, a solitary man with a mysterious past, living a quiet life off the grid in his hometown. But when a powerful foreign corporation descends on his community determined to seize his and his neighbors’ land for a massive payday, Fitz takes action — he’s actually a former Special Forces soldier and advanced weapons developer.",
+"MAATRUBHUMI: MAY WAR REST IN PEACE": "A story of extraordinary courage on the battlefield and the equally powerful battles fought by families back home. At its heart is one man’s unbreakable resolve — his courage, sacrifice and determination to stand his ground against impossible odds, never giving an inch, while striving for peace against the threat of war. To the officers who serve under him, he is more than a commander.",
+"MAYAN BEYOND THE SHADOWS: CHAPTER 1": "A police officer investigates dark mysteries, centuries-old secret rituals, and occult practices connected to Kerala and international locations.",
+"HAIL MARY": "The life of Madhuchandaran, a school bus driver, is turned upside down when the Kerala Police reopens a 23-year-old case of a missing girl.",
+"HELLO KADHAL": "Three strangers — Jayanthan, Veena, and Shruthi — cross paths in an unexpected journey filled with laughter, emotions, and heartwarming connections that change their perspectives on life, love, and relationships.",
+"TRAIN": "The protagonist boards the Blue Mountain Express train to Chennai. On the train, he is forced to investigate a few murders. Who murdered them, what is the reason behind these murders and by the end of the journey what happened to him form the rest of the story.",
+"OM CHAPTER 1: UDHIRAM — THE BLOOD WOOD": "An emotional drama set in a gritty world ruled by lawbreakers and law-enforcers in close proximity where Greed, Power and Poverty unleashes cruelty, criminality, violence and bloodshed.",
+"TRAVELLER'S HELL": "As a mysterious killer, hunted by the police, preys on travelers along the mountain roads, a young woman traveling alone crosses paths with a man whose car has broken down—a car identical to the killer’s. Torn between her survival instinct and compassion, she chooses to help him and agrees to drive him to the nearest station."
+};
 INFO['HEXED — ARABIC DUB'] = INFO['HEXED'];
 INFO['THE CAT IN THE HAT — ARABIC DUB'] = INFO['THE CAT IN THE HAT'];
 // 150 → «ساعتان و30 دقيقة»
 function dur(m) {
   const h = Math.floor(m / 60), r = m % 60;
+  if (document.documentElement.lang === 'en') return `${h}h${r ? ` ${r}m` : ''}`;
   const hs = ['', 'ساعة', 'ساعتان'][h] || `${h} ساعات`;
   const ms = !r ? '' : r === 1 ? 'دقيقة' : r === 2 ? 'دقيقتان' : r <= 10 ? `${r} دقائق` : `${r} دقيقة`;
   return [hs, ms].filter(Boolean).join(' و');
 }
 // '19:00' → '7:00 مساءً' (data stays 24h so past-show checks keep working)
-const t12 = (t) => `${+t.slice(0, 2) % 12 || 12}:${t.slice(3)}`, ampm = (t) => +t.slice(0, 2) < 12 ? 'صباحاً' : 'مساءً', fmtT = (t) => `${t12(t)} ${ampm(t)}`;
+const t12 = (t) => `${+t.slice(0, 2) % 12 || 12}:${t.slice(3)}`, ampm = (t) => document.documentElement.lang === 'en' ? (+t.slice(0, 2) < 12 ? 'AM' : 'PM') : +t.slice(0, 2) < 12 ? 'صباحاً' : 'مساءً', fmtT = (t) => `${t12(t)} ${ampm(t)}`;
 // [index in NOW, kicker]
 const SLIDES = [[0, 'الأكثر حجزاً هذا الأسبوع'], [1, 'يعرض الآن'], [3, 'فيلم سعودي — يعرض الآن'], [6, 'يعرض الآن'], [4, 'يعرض الآن']];
-const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const AR_DAYS = document.documentElement.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const AR_MON = document.documentElement.lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>', CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* ---------- Language: Arabic is the source text, English is looked up ---------- */
+const EN = document.documentElement.lang === 'en';
+const D = {"الرئيسية": "Home", "أوقات العرض": "Showtimes", "كلوب إمباير": "Club Empire", "العروض": "Offers", "المأكولات والمشروبات": "Food & Drinks", "حجز خاص": "Private Booking", "القائمة الرئيسية": "Main menu", "القائمة": "Menu", "إمباير سينما": "Empire Cinemas", "اختيار السينما": "Choose cinema", "اختر السينما — نحفظ اختيارك للزيارة القادمة": "Choose your cinema — we'll remember it next time", "تسجيل الدخول": "Log in", "يعرض الآن": "Now Showing", "قريباً": "Coming Soon", "احجز الآن": "Book now", "التفاصيل": "Details", "السابق": "Previous", "التالي": "Next", "تفاصيل الفيلم": "Film details", "١": "1", "٢": "2", "٣": "3", "٤": "4", "السينما": "Cinema", "الفيلم": "Film", "التاريخ": "Date", "الوقت": "Time", "احجز": "Book", "اختر الفيلم": "Choose film", "اختر التاريخ": "Choose date", "اختر الوقت": "Choose time", "ضاعف نقاطك ٣ مرات": "Triple your points", "انضم إلى كلوب إمباير واجمع النقاط مع كل تذكرة ووجبة، واستبدلها بتذاكر مجانية وعروض خاصة للأعضاء.": "Join Club Empire and earn points on every ticket and meal, then redeem them for free tickets and member-only offers.", "انضم إلى الكلوب": "Join the club", "سيتم فتح صفحة كلوب إمباير": "Opening the Club Empire page", "اطلب وجبتك قبل العرض": "Order snacks before the show", "أضف الفشار والمشروبات مع تذكرتك، واستلمها بدون انتظار.": "Add popcorn and drinks to your ticket and skip the queue.", "فشار كبير": "Large popcorn", "كومبو العائلة": "Family combo", "ناتشوز": "Nachos", "هوت دوغ": "Hot dog", "تمت إضافة فشار كبير": "Large popcorn added", "تمت إضافة كومبو العائلة": "Family combo added", "تمت إضافة ناتشوز": "Nachos added", "تمت إضافة هوت دوغ": "Hot dog added", "تصور تصميمي غير رسمي لأغراض العرض فقط، ولا صلة له بإمباير سينما. الأوقات والعروض توضيحية.": "An unofficial design concept for demonstration only, not affiliated with Empire Cinemas. Showtimes and offers are illustrative.", "الموقع الرسمي": "Official site", "اللغة": "Language", "المظهر": "Appearance", "داكن": "Dark", "فاتح": "Light", "مرحباً بك في إمباير": "Welcome to Empire", "كيف نقدر نساعدك اليوم؟": "How can we help today?", "إغلاق": "Close", "مساعد إمباير": "Empire Assistant", "متصل · نرد خلال ثوانٍ": "Online · replies in seconds", "إغلاق المساعد": "Close assistant", "اكتب سؤالك…": "Ask a question…", "اكتب سؤالك": "Ask a question", "إرسال": "Send", "المساعد": "Assistant", "الشريحة": "Slide", "الأكثر حجزاً هذا الأسبوع": "Most booked this week", "فيلم سعودي — يعرض الآن": "Saudi film — Now Showing", "اليوم": "Today", "غداً": "Tomorrow", "قياسي": "Standard", "مقاعد جلدية وخدمة على المقعد": "Leather seats, in-seat service", "الكل": "All", "كل اللغات": "All languages", "ابحث عن فيلم…": "Search films…", "ابحث عن فيلم": "Search films", "لا توجد نتائج": "No results", "جرّب تصنيفاً أو لغة أخرى": "Try another genre or language", "فعّل التذكير ونخبرك عند فتح الحجز": "Set a reminder and we'll tell you when booking opens", "سنذكّرك": "We'll remind you", "ذكّرني": "Remind me", "ذكّرني عند فتح الحجز": "Remind me when booking opens", "سنرسل لك تذكيراً عند فتح الحجز": "We'll remind you when booking opens", "سنرسل لك تذكيراً": "We'll remind you", "تم إلغاء التذكير": "Reminder removed", "القصة": "Story", "موعد العرض": "Release", "اختر اليوم": "Choose a day", "الأوقات في هذا التصور توضيحية.": "Showtimes in this concept are illustrative.", "اختر وقت العرض": "Choose a showtime", "اختر المقاعد": "Choose seats", "جاري فتح اختيار المقاعد": "opening seat selection", "تم اختيار": "Selected", "تسجيل الدخول غير مفعّل في هذا التصور": "Log in is not active in this concept", "10 ديسمبر": "Dec 10", "إنجليزي": "English", "عربي": "Arabic", "هندي": "Hindi", "مالايالام": "Malayalam", "تاميل": "Tamil", "تركي": "Turkish", "خيال علمي": "Sci-Fi", "أكشن": "Action", "رياضة": "Sports", "مغامرات": "Adventure", "إثارة": "Thriller", "كوميديا": "Comedy", "دراما": "Drama", "رسوم متحركة": "Animation", "رعب": "Horror", "رومانسي": "Romance", "رومانسي كوميدي": "Rom-Com", "أبها - الراشد مول": "Abha - Al Rashid Mall", "المدينة المنورة - الراشد مول": "Madinah - Al Rashid Mall", "جازان - الراشد مول": "Jazan - Al Rashid Mall", "جدة - الأندلس مول": "Jeddah - Al Andalus Mall", "الخبر - الراشد مول": "Khobar - Al Rashid Mall"};
+const T = (a) => EN ? D[a] ?? a : a;
+const tc = (t) => t.toLowerCase().replace(/(^|[\s\-:(—])(\w)/g, (m, a, b) => a + b.toUpperCase());
+const ttl = (f) => EN ? tc(f[1]) : f[0];   // main title in the page language
+const alt = (f) => EN ? `<span class="ar">${f[0]}</span>` : `<span class="en">${f[1]}</span>`;
+// static markup: swap text nodes and labels that have an English entry
+if (EN) {
+  document.title = 'Empire Cinemas — Unofficial Design Concept';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (D[k]) n.nodeValue = n.nodeValue.replace(k, D[k]); }
+  $$('[aria-label],[placeholder],[data-toast]').forEach((el) => ['aria-label', 'placeholder', 'data-toast'].forEach((a) => { const v = el.getAttribute(a); if (v && D[v]) el.setAttribute(a, D[v]); }));
+  $$('a[href="https://ksa.empirecinemas.com/ar"]').forEach((a) => a.href = 'https://ksa.empirecinemas.com/en');
+}
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const rClass = (r) => r === 'PG' ? 'r-pg' : r === 'TBC' ? 'r-tbc' : r.startsWith('R') ? 'r-hi' : 'r-mid';
 const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
-const dayLabel = (d, i) => i === 0 ? 'اليوم' : i === 1 ? 'غداً' : AR_DAYS[d.getDay()];
+const dayLabel = (d, i) => i === 0 ? T('اليوم') : i === 1 ? T('غداً') : AR_DAYS[d.getDay()];
 // Illustrative showtimes, stable per film/day/branch
 function showtimes(fi, di, bi) {
   const base = ['13:15', '15:40', '17:30', '19:00', '20:45', '22:10', '23:30', '00:45'];
@@ -565,7 +695,7 @@ function showtimes(fi, di, bi) {
   const std = base.filter((_, k) => (k + seed) % 3 !== 0);
   const vip = base.filter((_, k) => (k + seed) % 4 === 1);
   const now = new Date(), past = (t) => di === 0 && +t.slice(0, 2) >= 6 && (+t.slice(0, 2) * 60 + +t.slice(3)) < now.getHours() * 60 + now.getMinutes();
-  return [['قياسي', '2D', std, past], ['VIP', 'مقاعد جلدية وخدمة على المقعد', vip, past]];
+  return [[T('قياسي'), '2D', std, past], ['VIP', T('مقاعد جلدية وخدمة على المقعد'), vip, past]];
 }
 // Empire's image server sometimes resets connections: retry once, then show a branded placeholder
 document.addEventListener('error', (e) => {
@@ -582,29 +712,55 @@ const hdr = $('#hdr');
 addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > 30), { passive: true });
 let branch = store.get('empire.branch', 0);
 function renderBranches() {
-  $('#branchLbl').textContent = BRANCHES[branch][0]; $('#branchCity').textContent = BRANCHES[branch][0].split(' - ')[0];
-  $('#branchList').innerHTML = BRANCHES.map(([ar, en, img], i) => `<button class="branch${i === branch ? ' sel' : ''}" data-b="${i}"><img src="${img}" alt="" loading="lazy"><span><b>${ar}</b><small class="en">${en}</small></span><span class="tick">${i === branch ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span></button>`).join('');
+  $('#branchLbl').textContent = T(BRANCHES[branch][0]); $('#branchCity').textContent = T(BRANCHES[branch][0]).split(' - ')[0];
+  $('#branchList').innerHTML = BRANCHES.map(([ar, en, img], i) => `<button class="branch${i === branch ? ' sel' : ''}" data-b="${i}"><img src="${img}" alt="" loading="lazy"><span><b>${T(ar)}</b>${EN ? '' : `<small class="en">${en}</small>`}</span><span class="tick">${i === branch ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>' : ''}</span></button>`).join('');
 }
 renderBranches();
 const pop = $('#branchPop'), bBtn = $('#branchBtn');
-bBtn.onclick = (e) => { e.stopPropagation(); const o = pop.classList.toggle('open'); bBtn.setAttribute('aria-expanded', o); };
-$('#branchList').onclick = (e) => { const b = e.target.closest('[data-b]'); if (!b) return; branch = +b.dataset.b; store.set('empire.branch', branch); renderBranches(); pop.classList.remove('open'); qs.cinema = branch; renderQB(); toast('تم اختيار ' + BRANCHES[branch][0]); };
-$('#loginBtn').onclick = () => toast('تسجيل الدخول غير مفعّل في هذا التصور');
+bBtn.onclick = (e) => { e.stopPropagation(); openSheet(false); const o = pop.classList.toggle('open'); bBtn.setAttribute('aria-expanded', o); };
+$('#branchList').onclick = (e) => { const b = e.target.closest('[data-b]'); if (!b) return; branch = +b.dataset.b; store.set('empire.branch', branch); renderBranches(); pop.classList.remove('open'); qs.cinema = branch; renderQB(); toast(T('تم اختيار') + ' ' + T(BRANCHES[branch][0])); };
+$('#loginBtn').onclick = () => toast(T('تسجيل الدخول غير مفعّل في هذا التصور'));
+const root = document.documentElement, sheet = $('#msheet'), mBtn = $('#menuBtn');
+function syncPrefs() {
+  const light = root.dataset.theme === 'light';
+  $$('#segTheme button').forEach((b) => b.classList.toggle('on', b.dataset.theme === root.dataset.theme));
+  $$('#segLang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === root.lang));
+  $('#themeBtn').setAttribute('aria-label', EN ? (light ? 'Dark mode' : 'Light mode') : (light ? 'الوضع الداكن' : 'الوضع الفاتح'));
+  $('#langBtn').textContent = EN ? 'ع' : 'EN'; $('#langBtn').setAttribute('aria-label', EN ? 'العربية' : 'English');
+}
+function setTheme(t) {
+  root.classList.add('theming'); root.dataset.theme = t; store.set('empire.theme', t);
+  $('meta[name="theme-color"]').content = t === 'light' ? '#ffffff' : '#000000';
+  syncPrefs(); setTimeout(() => root.classList.remove('theming'), 400);
+}
+// language needs a reload: direction, fonts and every rendered string change
+function setLang(l) { if (l === root.lang) return; store.set('empire.lang', l); location.href = location.pathname + (l === 'en' ? '?lang=en' : '?lang=ar'); }
+$('#themeBtn').onclick = () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+$('#langBtn').onclick = () => setLang(EN ? 'ar' : 'en');
+const openSheet = (o) => { sheet.classList.toggle('open', o); mBtn.setAttribute('aria-expanded', o); };
+mBtn.onclick = (e) => { e.stopPropagation(); pop.classList.remove('open'); openSheet(!sheet.classList.contains('open')); };
+sheet.onclick = (e) => {
+  e.stopPropagation();
+  const t = e.target.closest('[data-theme]'), l = e.target.closest('[data-lang]');
+  if (t) setTheme(t.dataset.theme); if (l) setLang(l.dataset.lang); if (e.target.closest('a')) openSheet(false);
+};
+document.addEventListener('click', () => openSheet(false));
+syncPrefs();
 
 /* ---------- Hero carousel ---------- */
 let si = 0;
 $('#slides').innerHTML = SLIDES.map(([i]) => `<div class="slide"><img src="${IMG(NOW[i][2], 64)}" alt="" decoding="async"></div>`).join('');
-$('#dots').innerHTML = SLIDES.map((_, i) => `<button class="dot" role="tab" aria-label="الشريحة ${i + 1}"><i></i></button>`).join('');
+$('#dots').innerHTML = SLIDES.map((_, i) => `<button class="dot" role="tab" aria-label="${T('الشريحة')} ${i + 1}"><i></i></button>`).join('');
 function goSlide(i) {
   si = (i + SLIDES.length) % SLIDES.length;
   $$('.slide').forEach((s, k) => s.classList.toggle('on', k === si));
   $$('.dot').forEach((d, k) => { d.classList.remove('on'); void d.offsetWidth; d.classList.toggle('on', k === si); });
   const f = NOW[SLIDES[si][0]];
-  $('#hKick').textContent = SLIDES[si][1];
+  $('#hKick').textContent = T(SLIDES[si][1]);
   $('#hPoster').innerHTML = `<img src="${IMG(f[2], 640)}" alt="" fetchpriority="high">`;
   $('#hCount').innerHTML = `<b>${String(si + 1).padStart(2, '0')}</b> / ${String(SLIDES.length).padStart(2, '0')}`;
-  $('#hTitle').innerHTML = `${f[0]}<span class="en">${f[1]}</span>`;
-  $('#hMeta').innerHTML = `<span class="tag ${rClass(f[3])}">${f[3]}</span><span class="tag">${f[4]}</span><span class="tag">${f[5]}</span>`;
+  $('#hTitle').innerHTML = `${ttl(f)}${alt(f)}`;
+  $('#hMeta').innerHTML = `<span class="tag ${rClass(f[3])}">${f[3]}</span><span class="tag">${T(f[4])}</span><span class="tag">${T(f[5])}</span>`;
 }
 const hero = $('#hero');
 // the active bar's fill animation is the clock: when it ends, go to the next film
@@ -633,10 +789,12 @@ goSlide(0);
 const qs = { cinema: branch, film: null, date: null, time: null };
 function renderQB() {
   const set = (id, v, ph) => { const el = $(id); el.textContent = v ?? ph; el.classList.toggle('ph', v == null); };
-  set('#qCinema', qs.cinema != null ? BRANCHES[qs.cinema][0] : null, 'اختر السينما');
-  set('#qFilm', qs.film != null ? NOW[qs.film][0] : null, 'اختر الفيلم');
-  set('#qDate', qs.date != null ? `${dayLabel(days[qs.date], qs.date)} ${days[qs.date].getDate()} ${AR_MON[days[qs.date].getMonth()]}` : null, 'اختر التاريخ');
-  set('#qTime', qs.time && fmtT(qs.time), 'اختر الوقت');
+  const tcn = (n) => n.replace(/ - (.*)/, '<span class="mall"> - $1</span>');
+  set('#qCinema', qs.cinema != null ? T(BRANCHES[qs.cinema][0]) : null, T('اختر السينما'));
+  if (qs.cinema != null) $('#qCinema').innerHTML = tcn(T(BRANCHES[qs.cinema][0]));
+  set('#qFilm', qs.film != null ? ttl(NOW[qs.film]) : null, T('اختر الفيلم'));
+  set('#qDate', qs.date != null ? `${dayLabel(days[qs.date], qs.date)} ${days[qs.date].getDate()} ${AR_MON[days[qs.date].getMonth()]}` : null, T('اختر التاريخ'));
+  set('#qTime', qs.time && fmtT(qs.time), T('اختر الوقت'));
   const f = (s) => $(`.qb-field[data-s="${s}"]`);
   f('cinema').classList.toggle('done', qs.cinema != null); f('film').classList.toggle('done', qs.film != null);
   f('date').disabled = qs.film == null; f('date').classList.toggle('done', qs.date != null);
@@ -648,8 +806,8 @@ $('#qb').addEventListener('click', (e) => {
   const fld = e.target.closest('.qb-field'); if (!fld) return;
   e.stopPropagation(); const s = fld.dataset.s, m = $(`.menu[data-m="${s}"]`), wasOpen = m.classList.contains('open');
   closeMenus(); if (wasOpen) return;
-  if (s === 'cinema') m.innerHTML = BRANCHES.map(([ar], i) => `<button data-v="${i}" class="${qs.cinema === i ? 'sel' : ''}">${ar}</button>`).join('');
-  if (s === 'film') m.innerHTML = NOW.map((f, i) => `<button data-v="${i}" class="${qs.film === i ? 'sel' : ''}"><img src="${IMG(f[2], 96)}" alt="" loading="lazy"><span>${f[0]}<br><small style="color:var(--muted)">${f[3]} · ${f[4]}</small></span></button>`).join('');
+  if (s === 'cinema') m.innerHTML = BRANCHES.map(([ar], i) => `<button data-v="${i}" class="${qs.cinema === i ? 'sel' : ''}">${T(ar)}</button>`).join('');
+  if (s === 'film') m.innerHTML = NOW.map((f, i) => `<button data-v="${i}" class="${qs.film === i ? 'sel' : ''}"><img src="${IMG(f[2], 96)}" alt="" loading="lazy"><span>${ttl(f)}<br><small style="color:var(--muted)">${f[3]} · ${T(f[4])}</small></span></button>`).join('');
   if (s === 'date') m.innerHTML = `<div class="grid">${days.map((d, i) => `<button data-v="${i}" class="${qs.date === i ? 'sel' : ''}"><small>${dayLabel(d, i)}</small><b class="en">${d.getDate()}</b><small>${AR_MON[d.getMonth()]}</small></button>`).join('')}</div>`;
   if (s === 'time') m.innerHTML = `<div class="grid">${showtimes(qs.film, qs.date, qs.cinema).flatMap(([n, , ts, past]) => ts.map((t) => `<button data-v="${t}" ${past(t) ? 'disabled' : ''} class="${qs.time === t ? 'sel' : ''}"><b class="en">${t12(t)}</b><small>${ampm(t)} · ${n}</small></button>`)).join('')}</div>`;
   m.classList.add('open'); fld.classList.add('on');
@@ -665,7 +823,7 @@ $('#qb').addEventListener('click', (e) => {
   };
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.qb-step')) closeMenus(); if (!e.target.closest('#branchPop, #branchBtn')) pop.classList.remove('open'); });
-$('#qGo').onclick = () => toast(`حجز ${NOW[qs.film][0]} — ${fmtT(qs.time)} — جاري فتح اختيار المقاعد`);
+$('#qGo').onclick = () => toast(`${ttl(NOW[qs.film])} — ${fmtT(qs.time)} — ${T('جاري فتح اختيار المقاعد')}`);
 renderQB();
 
 /* ---------- Films grid ---------- */
@@ -676,9 +834,9 @@ function list() { return tab === 'now' ? NOW : SOON; }
 function renderFilters() {
   const L = list(), genres = ['الكل', ...new Set(L.map((f) => f[5]))], langs = ['الكل', ...new Set(L.map((f) => f[4]))];
   if (!genres.includes(genre)) genre = 'الكل'; if (!langs.includes(lang)) lang = 'الكل';
-  $('#filters').innerHTML = genres.map((g) => `<button class="fchip${g === genre ? ' on' : ''}" data-g="${g}">${g}</button>`).join('')
-    + `<span class="sep"></span>` + langs.map((l) => `<button class="fchip${l === lang ? ' on' : ''}" data-l="${l}">${l === 'الكل' ? 'كل اللغات' : l}</button>`).join('')
-    + `<label class="search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="ابحث عن فيلم…" value="${q}" aria-label="ابحث عن فيلم"></label>`;
+  $('#filters').innerHTML = genres.map((g) => `<button class="fchip${g === genre ? ' on' : ''}" data-g="${g}">${T(g)}</button>`).join('')
+    + `<span class="sep"></span>` + langs.map((l) => `<button class="fchip${l === lang ? ' on' : ''}" data-l="${l}">${T(l === 'الكل' ? 'كل اللغات' : l)}</button>`).join('')
+    + `<label class="search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="${T('ابحث عن فيلم…')}" value="${q}" aria-label="${T('ابحث عن فيلم')}"></label>`;
   $('#q').oninput = (e) => { q = e.target.value.trim(); renderGrid(); };
 }
 $('#filters').onclick = (e) => { const b = e.target.closest('.fchip'); if (!b) return; if (b.dataset.g) genre = b.dataset.g; if (b.dataset.l) lang = b.dataset.l; renderFilters(); renderGrid(); };
@@ -686,26 +844,26 @@ const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isInters
 function renderGrid() {
   const L = list(), qq = q.toLowerCase();
   const items = L.map((f, i) => [f, i]).filter(([f]) => (genre === 'الكل' || f[5] === genre) && (lang === 'الكل' || f[4] === lang) && (!qq || f[0].includes(q) || f[1].toLowerCase().includes(qq)));
-  $('#secTitle').textContent = tab === 'now' ? 'يعرض الآن' : 'قريباً';
-  $('#secSub').textContent = tab === 'now' ? `${items.length} فيلماً في ${BRANCHES[branch][0]}` : 'فعّل التذكير ونخبرك عند فتح الحجز';
+  $('#secTitle').textContent = T(tab === 'now' ? 'يعرض الآن' : 'قريباً');
+  $('#secSub').textContent = tab === 'now' ? (EN ? `${items.length} films at ${T(BRANCHES[branch][0])}` : `${items.length} فيلماً في ${BRANCHES[branch][0]}`) : T('فعّل التذكير ونخبرك عند فتح الحجز');
   $('#grid').innerHTML = items.length ? items.map(([f, i], k) => `
     <article class="card" style="transition-delay:${Math.min(k % 5, 4) * 70}ms">
-      <div class="poster" data-open="${i}" tabindex="0" role="button" aria-label="${f[0]}">
+      <div class="poster" data-open="${i}" tabindex="0" role="button" aria-label="${ttl(f)}">
         <img src="${IMG(f[2])}" alt="" loading="lazy" decoding="async">
-        <span class="rating ${rClass(f[3])}">${f[3] === 'TBC' ? 'قريباً' : f[3]}</span>
-        ${tab === 'soon' ? `<span class="ribbon">${f[6]}</span>` : ''}
+        <span class="rating ${rClass(f[3])}">${f[3] === 'TBC' && !EN ? 'قريباً' : f[3]}</span>
+        ${tab === 'soon' ? `<span class="ribbon">${T(f[6])}</span>` : ''}
         <span class="glare"></span>
-        <div class="overlay">${tab === 'now' ? `<button class="btn-red" data-book="${i}">احجز</button>` : ''}<button class="btn-ghost" data-open="${i}">التفاصيل</button></div>
+        <div class="overlay">${tab === 'now' ? `<button class="btn-red" data-book="${i}">${T('احجز')}</button>` : ''}<button class="btn-ghost" data-open="${i}">${T('التفاصيل')}</button></div>
       </div>
-      <h3>${f[0]}</h3>
-      <div class="meta"><span>${f[4]}</span><i></i><span>${f[5]}</span></div>
-      ${tab === 'soon' ? `<button class="remind${reminders.has(f[1]) ? ' on' : ''}" data-rem="${f[1]}">${reminders.has(f[1]) ? CHECK + 'سنذكّرك' : BELL + 'ذكّرني'}</button>` : ''}
-    </article>`).join('') : `<div class="empty"><b>لا توجد نتائج</b>جرّب تصنيفاً أو لغة أخرى</div>`;
+      <h3>${ttl(f)}</h3>
+      <div class="meta"><span>${T(f[4])}</span><i></i><span>${T(f[5])}</span></div>
+      ${tab === 'soon' ? `<button class="remind${reminders.has(f[1]) ? ' on' : ''}" data-rem="${f[1]}">${reminders.has(f[1]) ? CHECK + T('سنذكّرك') : BELL + T('ذكّرني')}</button>` : ''}
+    </article>`).join('') : `<div class="empty"><b>${T('لا توجد نتائج')}</b>${T('جرّب تصنيفاً أو لغة أخرى')}</div>`;
   $$('.card').forEach((c) => io.observe(c));
 }
 $('#grid').addEventListener('click', (e) => {
   const r = e.target.closest('[data-rem]');
-  if (r) { const k = r.dataset.rem; reminders.has(k) ? reminders.delete(k) : reminders.add(k); store.set('empire.remind', [...reminders]); toast(reminders.has(k) ? 'سنرسل لك تذكيراً عند فتح الحجز' : 'تم إلغاء التذكير'); renderGrid(); return; }
+  if (r) { const k = r.dataset.rem; reminders.has(k) ? reminders.delete(k) : reminders.add(k); store.set('empire.remind', [...reminders]); toast(T(reminders.has(k) ? 'سنرسل لك تذكيراً عند فتح الحجز' : 'تم إلغاء التذكير')); renderGrid(); return; }
   const b = e.target.closest('[data-book]'); if (b) { e.stopPropagation(); openFilm(tab, +b.dataset.book); return; }
   const o = e.target.closest('[data-open]'); if (o) openFilm(tab, +o.dataset.open);
 });
@@ -729,33 +887,33 @@ addEventListener('resize', moveInd);
 /* ---------- Film drawer ---------- */
 let dDay = 0, dTime = null, lastFocus;
 function openFilm(t, i) {
-  const f = (t === 'now' ? NOW : SOON)[i], soon = t === 'soon', info = INFO[f[1]];
+  const f = (t === 'now' ? NOW : SOON)[i], soon = t === 'soon', info = INFO[f[1]], syn = info && (EN ? INFO_EN[f[1]] : info[1]);
   lastFocus = document.activeElement; dDay = 0; dTime = null;
   const draw = () => {
     $('#drawer').innerHTML = `
-      <button class="close" id="dClose" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="close" id="dClose" aria-label="${T('إغلاق')}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="dr-hero"><div class="bgimg" style="background-image:url('${IMG(f[2], 64)}')"></div>
         <div class="in"><div class="pst"><img src="${IMG(f[2])}" alt=""></div>
-          <div><h3 id="dTitle">${f[0]}</h3><div class="en">${f[1]}</div>
-            <div class="hero-meta" style="margin:12px 0 0"><span class="tag ${rClass(f[3])}">${f[3] === 'TBC' ? 'قريباً' : f[3]}</span><span class="tag">${f[4]}</span><span class="tag">${f[5]}</span>${info ? `<span class="tag">${dur(info[0])}</span>` : ''}</div></div></div></div>
+          <div><h3 id="dTitle">${ttl(f)}</h3>${alt(f)}
+            <div class="hero-meta" style="margin:12px 0 0"><span class="tag ${rClass(f[3])}">${f[3] === 'TBC' && !EN ? 'قريباً' : f[3]}</span><span class="tag">${T(f[4])}</span><span class="tag">${T(f[5])}</span>${info ? `<span class="tag">${dur(info[0])}</span>` : ''}</div></div></div></div>
       <div class="dr-body">
-        ${info ? `<h4>القصة</h4><p class="syn">${info[1]}</p>` : ''}
-        ${soon ? `<h4>موعد العرض</h4><p style="margin:0;font-size:18px;font-weight:600">يبدأ العرض الخميس ${f[6]}</p>
-          <button class="remind${reminders.has(f[1]) ? ' on' : ''}" data-rem2="${f[1]}" style="margin-top:16px">${reminders.has(f[1]) ? CHECK + 'سنذكّرك' : BELL + 'ذكّرني عند فتح الحجز'}</button>`
-        : `<h4>${BRANCHES[branch][0]} · اختر اليوم</h4>
+        ${syn ? `<h4>${T('القصة')}</h4><p class="syn">${syn}</p>` : ''}
+        ${soon ? `<h4>${T('موعد العرض')}</h4><p style="margin:0;font-size:18px;font-weight:600">${EN ? `Opens Thursday, ${T(f[6])}` : `يبدأ العرض الخميس ${f[6]}`}</p>
+          <button class="remind${reminders.has(f[1]) ? ' on' : ''}" data-rem2="${f[1]}" style="margin-top:16px">${reminders.has(f[1]) ? CHECK + T('سنذكّرك') : BELL + T('ذكّرني عند فتح الحجز')}</button>`
+        : `<h4>${T(BRANCHES[branch][0])} · ${T('اختر اليوم')}</h4>
           <div class="days">${days.map((d, k) => `<button class="day${k === dDay ? ' on' : ''}" data-d="${k}"><small>${dayLabel(d, k)}</small><b>${d.getDate()}</b></button>`).join('')}</div>
           ${showtimes(i, dDay, branch).map(([n, sub, ts, past]) => `<div class="fmt"><div class="fmt-head"><span>${n}</span><small>${sub}</small></div>
             <div class="times">${ts.map((tm) => `<button class="time${dTime === tm ? ' sel' : ''}" data-tm="${tm}" ${past(tm) ? 'disabled' : ''}>${t12(tm)} <small>${ampm(tm)}</small></button>`).join('')}</div></div>`).join('')}
-          <p class="note">الأوقات في هذا التصور توضيحية.</p>`}
+          <p class="note">${T('الأوقات في هذا التصور توضيحية.')}</p>`}
       </div>
-      ${soon ? '' : `<div class="dr-foot"><button class="btn-red" id="dGo" ${dTime ? '' : 'disabled'}>${dTime ? `اختر المقاعد — ${fmtT(dTime)}` : 'اختر وقت العرض'}</button></div>`}`;
+      ${soon ? '' : `<div class="dr-foot"><button class="btn-red" id="dGo" ${dTime ? '' : 'disabled'}>${dTime ? `${T('اختر المقاعد')} — ${fmtT(dTime)}` : T('اختر وقت العرض')}</button></div>`}`;
     $('#dClose').onclick = closeFilm;
     $('#drawer').onclick = (e) => {
       // redraw replaces the buttons, so put keyboard focus back on the chosen one
       const d = e.target.closest('[data-d]'); if (d) { dDay = +d.dataset.d; dTime = null; draw(); $('#drawer .day.on').focus(); return; }
       const tm = e.target.closest('[data-tm]'); if (tm && !tm.disabled) { dTime = tm.dataset.tm; draw(); $('#drawer .time.sel').focus(); return; }
-      const r = e.target.closest('[data-rem2]'); if (r) { const k = r.dataset.rem2; reminders.has(k) ? reminders.delete(k) : reminders.add(k); store.set('empire.remind', [...reminders]); renderGrid(); draw(); toast(reminders.has(k) ? 'سنرسل لك تذكيراً' : 'تم إلغاء التذكير'); return; }
-      if (e.target.closest('#dGo')) toast(`${f[0]} — ${fmtT(dTime)} — جاري فتح اختيار المقاعد`);
+      const r = e.target.closest('[data-rem2]'); if (r) { const k = r.dataset.rem2; reminders.has(k) ? reminders.delete(k) : reminders.add(k); store.set('empire.remind', [...reminders]); renderGrid(); draw(); toast(T(reminders.has(k) ? 'سنرسل لك تذكيراً' : 'تم إلغاء التذكير')); return; }
+      if (e.target.closest('#dGo')) toast(`${ttl(f)} — ${fmtT(dTime)} — ${T('جاري فتح اختيار المقاعد')}`);
     };
   };
   draw();
@@ -764,23 +922,24 @@ function openFilm(t, i) {
 }
 function closeFilm() { $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); }
 $('#scrim').onclick = closeFilm;
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeFilm(); closeMenus(); pop.classList.remove('open'); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeFilm(); closeMenus(); pop.classList.remove('open'); openSheet(false); } });
 
 setTab('now');
 
 /* ---------- Assistant (answers from this page's data) ---------- */
 const fab = $('#fab'), chat = $('#chat'), log = $('#chatLog');
-const QUICK = ['وش يعرض اليوم؟', 'أوقات العرض', 'فروع السينما', 'كلوب إمباير', 'المأكولات'];
+const QUICK = EN ? ["What's on today?", 'Showtimes', 'Our cinemas', 'Club Empire', 'Food & drinks'] : ['وش يعرض اليوم؟', 'أوقات العرض', 'فروع السينما', 'كلوب إمباير', 'المأكولات'];
 $('#quick').innerHTML = QUICK.map((q) => `<button type="button">${q}</button>`).join('');
 function say(html, who = 'bot') { const b = document.createElement('div'); b.className = 'bubble ' + who; b.innerHTML = html; log.appendChild(b); log.scrollTop = log.scrollHeight; return b; }
 function answer(q) {
-  if (/يعرض|أفلام|افلام|فيلم|اليوم/.test(q)) return `أبرز ما يعرض الآن في ${BRANCHES[branch][0]}:<ul>${NOW.slice(0, 5).map((f) => `<li>${f[0]} <span style="color:var(--muted)">· ${f[3]}</span></li>`).join('')}</ul><a class="link" href="#films" data-close>عرض كل الأفلام (${NOW.length})</a>`;
-  if (/وقت|أوقات|اوقات|موعد|حجز|احجز/.test(q)) return 'اختر الفيلم من الحجز السريع أعلى الصفحة، وبعدها اليوم والوقت المناسب لك.<a class="link" href="#top" data-qb>افتح الحجز السريع</a>';
-  if (/فرع|فروع|سينما|مول|موقع/.test(q)) return `فروعنا في المملكة:<ul>${BRANCHES.map((b) => `<li>${b[0]}</li>`).join('')}</ul>اخترت حالياً: <b>${BRANCHES[branch][0]}</b>.`;
-  if (/كلوب|نقاط|عضوية|club/i.test(q)) return 'مع كلوب إمباير تجمع النقاط مع كل تذكرة ووجبة، وتستبدلها بتذاكر مجانية. هذا الشهر النقاط مضاعفة ٣ مرات.<a class="link" href="#club" data-close>تفاصيل الكلوب</a>';
-  if (/أكل|اكل|مأكولات|فشار|مشروب|وجبة/.test(q)) return 'تقدر تضيف الفشار والمشروبات مع تذكرتك وتستلمها بدون انتظار.<a class="link" href="#fnb" data-close>شوف القائمة</a>';
-  if (/سعر|أسعار|اسعار|كم/.test(q)) return 'الأسعار تختلف حسب الفرع ونوع القاعة (قياسي أو VIP). تظهر لك قبل تأكيد الحجز.';
-  return 'ما فهمت سؤالك تماماً. جرّب أحد الخيارات تحت، أو اسأل عن الأفلام أو الأوقات أو الفروع.';
+  const br = T(BRANCHES[branch][0]);
+  if (/يعرض|أفلام|افلام|فيلم|اليوم|on today|showing|film|movie/i.test(q)) return `${EN ? `Top picks now showing at ${br}:` : `أبرز ما يعرض الآن في ${br}:`}<ul>${NOW.slice(0, 5).map((f) => `<li>${ttl(f)} <span style="color:var(--muted)">· ${f[3]}</span></li>`).join('')}</ul><a class="link" href="#films" data-close>${EN ? `See all films (${NOW.length})` : `عرض كل الأفلام (${NOW.length})`}</a>`;
+  if (/وقت|أوقات|اوقات|موعد|حجز|احجز|time|book/i.test(q)) return EN ? 'Pick a film in quick booking at the top of the page, then a day and a time.<a class="link" href="#top" data-qb>Open quick booking</a>' : 'اختر الفيلم من الحجز السريع أعلى الصفحة، وبعدها اليوم والوقت المناسب لك.<a class="link" href="#top" data-qb>افتح الحجز السريع</a>';
+  if (/فرع|فروع|سينما|مول|موقع|cinema|branch|mall|where/i.test(q)) return `${EN ? 'Our cinemas in Saudi Arabia:' : 'فروعنا في المملكة:'}<ul>${BRANCHES.map((b) => `<li>${T(b[0])}</li>`).join('')}</ul>${EN ? 'Selected now' : 'اخترت حالياً'}: <b>${br}</b>.`;
+  if (/كلوب|نقاط|عضوية|club|points/i.test(q)) return EN ? 'With Club Empire you earn points on every ticket and meal and redeem them for free tickets. Points are tripled this month.<a class="link" href="#club" data-close>Club details</a>' : 'مع كلوب إمباير تجمع النقاط مع كل تذكرة ووجبة، وتستبدلها بتذاكر مجانية. هذا الشهر النقاط مضاعفة ٣ مرات.<a class="link" href="#club" data-close>تفاصيل الكلوب</a>';
+  if (/أكل|اكل|مأكولات|فشار|مشروب|وجبة|food|popcorn|drink|snack/i.test(q)) return EN ? 'Add popcorn and drinks to your ticket and pick them up without queuing.<a class="link" href="#fnb" data-close>See the menu</a>' : 'تقدر تضيف الفشار والمشروبات مع تذكرتك وتستلمها بدون انتظار.<a class="link" href="#fnb" data-close>شوف القائمة</a>';
+  if (/سعر|أسعار|اسعار|كم|price|cost|how much/i.test(q)) return EN ? 'Prices depend on the cinema and the hall (Standard or VIP). You see them before you confirm.' : 'الأسعار تختلف حسب الفرع ونوع القاعة (قياسي أو VIP). تظهر لك قبل تأكيد الحجز.';
+  return EN ? "Sorry, I didn't quite get that. Try one of the options below, or ask about films, showtimes or cinemas." : 'ما فهمت سؤالك تماماً. جرّب أحد الخيارات تحت، أو اسأل عن الأفلام أو الأوقات أو الفروع.';
 }
 function ask(q) {
   if (!q.trim()) return;
@@ -791,7 +950,7 @@ function ask(q) {
 function toggleChat(open = !chat.classList.contains('open')) {
   chat.classList.toggle('open', open); fab.classList.toggle('open', open); fab.setAttribute('aria-expanded', open);
   $('#hello').classList.remove('show'); store.set('empire.hello', 1);
-  if (open && !log.children.length) say('أهلاً بك! أنا مساعد إمباير. أقدر أساعدك في الأفلام وأوقات العرض والفروع.');
+  if (open && !log.children.length) say(EN ? "Hi! I'm the Empire assistant. I can help with films, showtimes and cinemas." : 'أهلاً بك! أنا مساعد إمباير. أقدر أساعدك في الأفلام وأوقات العرض والفروع.');
   if (open && matchMedia('(hover: hover)').matches) setTimeout(() => $('#chatIn').focus(), 300);
 }
 fab.onclick = () => toggleChat();
