@@ -971,5 +971,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && chat.classList.co
 // greet once, a few seconds after arrival
 if (!store.get('empire.hello', 0)) setTimeout(() => !chat.classList.contains('open') && $('#hello').classList.add('show'), 3500);
 </script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
