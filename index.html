@@ -47,7 +47,8 @@
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   .en { font-family: 'IBM Plex Sans', sans-serif; direction: ltr; unicode-bidi: isolate; }
   /* brand scrollbar: thin red thumb on near-black track (page, drawer, menus) */
-  html, .drawer, .menu, .chat-log { scrollbar-width: thin; scrollbar-color: var(--red) var(--track); }
+  @supports not selector(::-webkit-scrollbar) { html, .drawer, .menu, .chat-log, .pop, .msheet { scrollbar-width: thin; scrollbar-color: var(--red) var(--track); } }
+  .drawer::-webkit-scrollbar, .pop::-webkit-scrollbar, .msheet::-webkit-scrollbar, .menu::-webkit-scrollbar, .chat-log::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar { width: 10px; height: 8px; }
   ::-webkit-scrollbar-track { background: var(--track); }
   ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--red-hi), var(--red-deep)); border-radius: 10px; border: 2px solid var(--track); }
@@ -63,7 +64,7 @@
   header.solid { background: var(--hdr); box-shadow: 0 1px 0 color-mix(in srgb, currentColor 8%, transparent); }
   [data-theme="light"] header.solid { color: var(--text); }
   /* white logo turned dark on light surfaces; the red E box survives the hue rotation */
-  [data-theme="light"] header.solid .logo img, [data-theme="light"] footer img { filter: invert(1) hue-rotate(180deg); }
+  [data-theme="light"] header.solid .logo img, [data-theme="light"] footer img { content: url("logo-dark.svg"); }
   .bar { height: 76px; display: flex; align-items: center; gap: 28px; }
   .logo img { height: 30px; display: block; }
   nav.main { display: flex; gap: 4px; }
@@ -114,7 +115,7 @@
   .slide img { width: 100%; height: 100%; object-fit: cover; filter: blur(46px) brightness(.5) saturate(1.35); transform: scale(1.25); }
     .hero-row { display: flex; align-items: center; justify-content: space-between; gap: 48px; }
   /* button reset so the poster fills its rounded frame exactly */
-  .hero-poster { flex: none; display: block; padding: 0; border: 0; background: none; width: clamp(220px, 22vw, 320px); aspect-ratio: 2/3; border-radius: 22px; overflow: hidden; box-shadow: 0 50px 90px -30px #000, 0 0 0 1px rgba(255,255,255,.12); transform: perspective(1000px) rotateY(var(--ry, -12deg)) rotateX(var(--rx, 4deg)); transition: transform .6s var(--ease), box-shadow .3s; position: relative; will-change: transform; }
+  .hero-poster { flex: none; display: block; padding: 0; border: 0; background: none; width: clamp(220px, 22vw, 320px); aspect-ratio: 384/542; border-radius: 22px; overflow: hidden; box-shadow: 0 50px 90px -30px #000, 0 0 0 1px rgba(255,255,255,.12); transform: perspective(1000px) rotateY(var(--ry, -12deg)) rotateX(var(--rx, 4deg)); transition: transform .6s var(--ease), box-shadow .3s; position: relative; will-change: transform; }
   .hero-poster.live { transition: transform .12s linear, box-shadow .3s; box-shadow: 0 60px 100px -30px #000, 0 0 0 1px rgba(255,255,255,.2), 0 0 60px -10px rgba(204,30,45,.45); }
   .hero-poster img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; animation: pIn .8s var(--ease); }
   .hero-poster::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--gx, 20%) var(--gy, 10%), rgba(255,255,255,.3), transparent 50%); mix-blend-mode: soft-light; pointer-events: none; }
@@ -203,9 +204,9 @@
   .search .icon { position: absolute; inset-inline-start: 13px; top: 11px; color: var(--dim); }
 
   .grid-films { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 22px; perspective: 1200px; }
-  .card { position: relative; opacity: 0; transform: translateY(40px) scale(.9); transition: opacity .6s var(--ease), transform .7s cubic-bezier(.34,1.56,.64,1); }
+  .card { position: relative; opacity: 0; transform: translateY(40px) scale(.9); transition: opacity .4s var(--ease), transform .5s cubic-bezier(.34,1.56,.64,1); }
   .card.in { opacity: 1; transform: none; }
-  .poster { position: relative; aspect-ratio: 2/3; border-radius: var(--radius); overflow: hidden; background: var(--s2); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .3s; box-shadow: 0 18px 40px -20px rgba(0,0,0,.9); cursor: pointer; }
+  .poster { position: relative; aspect-ratio: 384/542; border-radius: var(--radius); overflow: hidden; background: var(--s2); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .3s; box-shadow: 0 18px 40px -20px rgba(0,0,0,.9); cursor: pointer; }
   .card:hover .poster { box-shadow: 0 34px 60px -24px rgba(204,30,45,.55), 0 0 0 1px rgba(255,255,255,.08); }
   .poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), filter .4s; }
   .poster, .hero-poster { background: radial-gradient(120% 80% at 50% 0%, rgba(204,30,45,.35), transparent 60%), var(--s2); }
@@ -266,7 +267,7 @@
   .dr-hero { position: relative; height: 300px; overflow: hidden; color: #fff; --muted: #A1A1AA; }
   .dr-hero .bgimg { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45) saturate(1.3); transform: scale(1.1); }
   .dr-hero .in { position: relative; display: flex; gap: 20px; align-items: flex-end; height: 100%; padding: 28px; }
-  .dr-hero .pst { width: 150px; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px -16px #000; flex: none; }
+  .dr-hero .pst { width: 150px; aspect-ratio: 384/542; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 50px -16px #000; flex: none; }
   .dr-hero .pst img { width: 100%; height: 100%; object-fit: cover; }
   .dr-hero h3 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; }
   .dr-hero .en, .dr-hero .ar { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
@@ -360,8 +361,10 @@
   nav.main a { white-space: nowrap; }
   /* English mall names are long: the header chip shows the city until the screen is wide */
   @media (max-width: 1600px) { [lang="en"] .bar .chip-btn .lbl { display: none; } [lang="en"] .bar .chip-btn .city { display: inline; } }
-  @media (max-width: 1366px) { .bar .chip-btn .lbl { display: none; } .bar .chip-btn .city { display: inline; } }
-  @media (max-width: 1080px) {
+  @media (max-width: 1600px) { .bar .chip-btn .lbl { display: none; } .bar .chip-btn .city { display: inline; } }
+  @media (max-width: 1240px) { #langLbl { display: none; } #langBtn { width: 42px; padding: 0; justify-content: center; } }
+  @media (max-width: 1440px) { .login-lbl { display: none; } #loginBtn { width: 42px; padding: 0; justify-content: center; } nav.main a { padding-inline: 10px; } }
+  @media (max-width: 1180px) {
     nav.main { display: none; }
     .menu-btn { display: inline-flex; }
     .qb-card { grid-template-columns: 1fr 1fr; }
@@ -444,7 +447,7 @@
       <div class="pop" id="branchPop" role="dialog" aria-label="اختيار السينما"><h4>اختر السينما — نحفظ اختيارك للزيارة القادمة</h4><div id="branchList"></div></div>
     </div>
     <button class="chip-btn" id="loginBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span class="login-lbl">تسجيل الدخول</span></button>
-    <button class="chip-btn sq opt" id="langBtn" aria-label="English">EN</button>
+    <button class="chip-btn opt" id="langBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span id="langLbl">English</span></button>
     <button class="chip-btn sq opt theme-ic" id="themeBtn" aria-label="الوضع الفاتح"><svg class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg><svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <button class="chip-btn sq menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -726,7 +729,7 @@ function syncPrefs() {
   $$('#segTheme button').forEach((b) => b.classList.toggle('on', b.dataset.theme === root.dataset.theme));
   $$('#segLang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === root.lang));
   $('#themeBtn').setAttribute('aria-label', EN ? (light ? 'Dark mode' : 'Light mode') : (light ? 'الوضع الداكن' : 'الوضع الفاتح'));
-  $('#langBtn').textContent = EN ? 'ع' : 'EN'; $('#langBtn').setAttribute('aria-label', EN ? 'العربية' : 'English');
+  $('#langLbl').textContent = EN ? 'العربية' : 'English'; $('#langLbl').lang = EN ? 'ar' : 'en';
 }
 function setTheme(t) {
   root.classList.add('theming'); root.dataset.theme = t; store.set('empire.theme', t);
@@ -784,6 +787,7 @@ hp.addEventListener('pointermove', (e) => {
 });
 hp.addEventListener('pointerleave', () => { hp.classList.remove('live'); ['--ry', '--rx', '--gx', '--gy'].forEach((v) => hp.style.removeProperty(v)); });
 goSlide(0);
+addEventListener('load', () => SLIDES.forEach(([i]) => { new Image().src = IMG(NOW[i][2], 640); new Image().src = IMG(NOW[i][2]); }));
 
 /* ---------- Quick booking ---------- */
 const qs = { cinema: branch, film: null, date: null, time: null };
@@ -847,7 +851,7 @@ function renderGrid() {
   $('#secTitle').textContent = T(tab === 'now' ? 'يعرض الآن' : 'قريباً');
   $('#secSub').textContent = tab === 'now' ? (EN ? `${items.length} films at ${T(BRANCHES[branch][0])}` : `${items.length} فيلماً في ${BRANCHES[branch][0]}`) : T('فعّل التذكير ونخبرك عند فتح الحجز');
   $('#grid').innerHTML = items.length ? items.map(([f, i], k) => `
-    <article class="card" style="transition-delay:${Math.min(k % 5, 4) * 70}ms">
+    <article class="card" style="transition-delay:${Math.min(k % 5, 4) * 35}ms">
       <div class="poster" data-open="${i}" tabindex="0" role="button" aria-label="${ttl(f)}">
         <img src="${IMG(f[2])}" alt="" loading="lazy" decoding="async">
         <span class="rating ${rClass(f[3])}">${f[3] === 'TBC' && !EN ? 'قريباً' : f[3]}</span>
@@ -892,7 +896,7 @@ function openFilm(t, i) {
   const draw = () => {
     $('#drawer').innerHTML = `
       <button class="close" id="dClose" aria-label="${T('إغلاق')}"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="dr-hero"><div class="bgimg" style="background-image:url('${IMG(f[2], 64)}')"></div>
+      <div class="dr-hero"><div class="bgimg" style="background-image:url('${IMG(f[2])}')"></div>
         <div class="in"><div class="pst"><img src="${IMG(f[2])}" alt=""></div>
           <div><h3 id="dTitle">${ttl(f)}</h3>${alt(f)}
             <div class="hero-meta" style="margin:12px 0 0"><span class="tag ${rClass(f[3])}">${f[3] === 'TBC' && !EN ? 'قريباً' : f[3]}</span><span class="tag">${T(f[4])}</span><span class="tag">${T(f[5])}</span>${info ? `<span class="tag">${dur(info[0])}</span>` : ''}</div></div></div></div>
